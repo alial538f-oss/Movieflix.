@@ -1,0 +1,473 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Movieflix Admin Panel</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #101010;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 750px;
+  margin: auto;
+}
+
+h1 {
+  color: #e50914;
+  text-align: center;
+}
+
+.card {
+  background: #202020;
+  padding: 20px;
+  margin: 20px 0;
+  border-radius: 12px;
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  background: #303030;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 6px;
+}
+
+button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 6px;
+  background: #e50914;
+  color: white;
+  cursor: pointer;
+  margin: 5px 0;
+}
+
+button:hover {
+  background: #b20710;
+}
+
+.movie {
+  background: #303030;
+  padding: 15px;
+  margin: 12px 0;
+  border-radius: 8px;
+}
+
+.movie img {
+  width: 90px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+
+.hidden {
+  display: none;
+}
+
+#status {
+  color: #00e676;
+  margin: 10px 0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🎬 MOVIEFLIX ADMIN</h1>
+
+<p id="status"></p>
+
+<!-- LOGIN -->
+
+<div class="card" id="loginBox">
+
+<h2>Admin Login</h2>
+
+<input id="email"
+type="email"
+placeholder="Admin Email">
+
+<input id="password"
+type="password"
+placeholder="Password">
+
+<button id="loginBtn">Login</button>
+
+</div>
+
+<!-- ADMIN DASHBOARD -->
+
+<div id="dashboard" class="hidden">
+
+<div class="card">
+
+<h2>Add / Edit Movie</h2>
+
+<input id="title" placeholder="Movie / Series Name">
+
+<select id="type">
+<option value="movie">Movie</option>
+<option value="series">Web Series</option>
+</select>
+
+<input id="year" type="number" placeholder="Release Year">
+
+<input id="genre" placeholder="Genre">
+
+<textarea id="description"
+placeholder="Movie Description"></textarea>
+
+<input id="poster"
+type="url"
+placeholder="Poster HTTPS URL">
+
+<input id="videoUrl"
+type="url"
+placeholder="Licensed Video HTTPS URL">
+
+<button id="saveBtn">Save Movie</button>
+
+<button id="cancelBtn">Cancel Edit</button>
+
+</div>
+
+<div class="card">
+
+<h2>All Movies & Series</h2>
+
+<div id="movieList">Loading...</div>
+
+</div>
+
+<button id="logoutBtn">Logout</button>
+
+</div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+import {
+ getAuth,
+ signInWithEmailAndPassword,
+ onAuthStateChanged,
+ signOut
+}
+from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+ getFirestore,
+ collection,
+ addDoc,
+ updateDoc,
+ deleteDoc,
+ doc,
+ getDoc,
+ getDocs,
+ serverTimestamp
+}
+from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+// 1. APNA FIREBASE CONFIG LAGAO
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.firebasestorage.app",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+// 2. FIREBASE INITIALIZE
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// ELEMENTS
+
+const loginBox = document.getElementById("loginBox");
+const dashboard = document.getElementById("dashboard");
+const status = document.getElementById("status");
+
+let editingId = null;
+
+// STATUS MESSAGE
+
+function message(msg) {
+  status.textContent = msg;
+}
+
+// 3. ADMIN LOGIN
+
+document.getElementById("loginBtn").onclick =
+async () => {
+
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch(error) {
+    message("Login failed: " + error.message);
+  }
+};
+
+// 4. CHECK ADMIN APPROVAL
+
+onAuthStateChanged(auth, async (user) => {
+
+  if (!user) {
+    loginBox.classList.remove("hidden");
+    dashboard.classList.add("hidden");
+    return;
+  }
+
+  try {
+
+    const adminRef = doc(db, "admins", user.uid);
+    const adminSnap = await getDoc(adminRef);
+
+    if (!adminSnap.exists() ||
+        adminSnap.data().active !== true) {
+
+      message("You are not an approved admin.");
+
+      await signOut(auth);
+      return;
+    }
+
+    loginBox.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+
+    loadMovies();
+
+  } catch(error) {
+    message("Admin verification failed: " + error.message);
+  }
+
+});
+
+// 5. SAVE MOVIE / SERIES
+
+document.getElementById("saveBtn").onclick =
+async () => {
+
+  const title = document.getElementById("title").value.trim();
+  const type = document.getElementById("type").value;
+  const year = Number(document.getElementById("year").value);
+  const genre = document.getElementById("genre").value.trim();
+  const description = document.getElementById("description").value.trim();
+  const poster = document.getElementById("poster").value.trim();
+  const videoUrl = document.getElementById("videoUrl").value.trim();
+
+  if (!title || !year || !genre || !description ||
+      !poster || !videoUrl) {
+    message("Please fill all fields.");
+    return;
+  }
+
+  try {
+
+    if (!poster.startsWith("https://") ||
+        !videoUrl.startsWith("https://")) {
+      message("Only HTTPS links are allowed.");
+      return;
+    }
+
+    const data = {
+      title,
+      type,
+      year,
+      genre,
+      description,
+      poster,
+      videoUrl,
+      updatedAt: serverTimestamp()
+    };
+
+    if (editingId) {
+
+      await updateDoc(
+        doc(db, "movies", editingId),
+        data
+      );
+
+      message("Movie updated successfully!");
+
+    } else {
+
+      data.createdAt = serverTimestamp();
+
+      await addDoc(
+        collection(db, "movies"),
+        data
+      );
+
+      message("Movie added successfully!");
+    }
+
+    clearForm();
+    loadMovies();
+
+  } catch(error) {
+    message("Save error: " + error.message);
+  }
+
+};
+
+// 6. LOAD MOVIES
+
+async function loadMovies() {
+
+  const list = document.getElementById("movieList");
+
+  list.textContent = "Loading...";
+
+  try {
+
+    const snapshot = await getDocs(
+      collection(db, "movies")
+    );
+
+    list.replaceChildren();
+
+    if (snapshot.empty) {
+      list.textContent = "No movies added yet.";
+      return;
+    }
+
+    snapshot.forEach((item) => {
+
+      const movie = item.data();
+
+      const card = document.createElement("div");
+      card.className = "movie";
+
+      const img = document.createElement("img");
+      img.src = movie.poster || "";
+      img.alt = movie.title || "Poster";
+      img.loading = "lazy";
+
+      const heading = document.createElement("h3");
+      heading.textContent = movie.title || "";
+
+      const details = document.createElement("p");
+      details.textContent =
+        `${movie.type} | ${movie.year} | ${movie.genre}`;
+
+      const edit = document.createElement("button");
+      edit.textContent = "Edit";
+
+      edit.onclick = () => editMovie(item.id, movie);
+
+      const remove = document.createElement("button");
+      remove.textContent = "Delete";
+
+      remove.onclick = () => deleteMovie(item.id);
+
+      card.append(img, heading, details, edit, remove);
+      list.appendChild(card);
+
+    });
+
+  } catch(error) {
+    message("Loading error: " + error.message);
+  }
+
+}
+
+// 7. EDIT MOVIE
+
+function editMovie(id, movie) {
+
+  editingId = id;
+
+  document.getElementById("title").value = movie.title || "";
+  document.getElementById("type").value = movie.type || "movie";
+  document.getElementById("year").value = movie.year || "";
+  document.getElementById("genre").value = movie.genre || "";
+  document.getElementById("description").value = movie.description || "";
+  document.getElementById("poster").value = movie.poster || "";
+  document.getElementById("videoUrl").value = movie.videoUrl || "";
+
+  document.getElementById("saveBtn").textContent = "Update Movie";
+
+  window.scrollTo({top: 0, behavior: "smooth"});
+
+}
+
+// 8. DELETE MOVIE
+
+async function deleteMovie(id) {
+
+  if (!confirm("Delete this movie permanently?")) return;
+
+  try {
+
+    await deleteDoc(doc(db, "movies", id));
+
+    message("Movie deleted successfully!");
+
+    loadMovies();
+
+  } catch(error) {
+    message("Delete error: " + error.message);
+  }
+
+}
+
+// 9. CLEAR FORM
+
+function clearForm() {
+
+  editingId = null;
+
+  document.getElementById("title").value = "";
+  document.getElementById("type").value = "movie";
+  document.getElementById("year").value = "";
+  document.getElementById("genre").value = "";
+  document.getElementById("description").value = "";
+  document.getElementById("poster").value = "";
+  document.getElementById("videoUrl").value = "";
+
+  document.getElementById("saveBtn").textContent = "Save Movie";
+
+}
+
+document.getElementById("cancelBtn").onclick = clearForm;
+
+// 10. LOGOUT
+
+document.getElementById("logoutBtn").onclick =
+async () => {
+
+  await signOut(auth);
+  message("Logged out successfully.");
+
+};
+
+</script>
+
+</body>
+</html>
