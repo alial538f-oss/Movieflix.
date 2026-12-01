@@ -3,246 +3,124 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>MOVIEFLIX - Movies & Series</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOVIEFLIX | Watch Movies & Series</title>
 
 <style>
-*{
-  margin:0;
-  padding:0;
-  box-sizing:border-box;
-}
-
+*{box-sizing:border-box;margin:0;padding:0}
 body{
-  background:#090909;
-  color:white;
-  font-family:Arial,sans-serif;
+ background:#090909;color:white;
+ font-family:Arial,sans-serif;
 }
-
 header{
-  background:#151515;
-  padding:16px;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
-  position:sticky;
-  top:0;
-  z-index:10;
+ background:#111;padding:16px 5%;
+ display:flex;justify-content:space-between;
+ align-items:center;gap:12px;
+ position:sticky;top:0;z-index:10;
 }
-
-.logo{
-  color:#e50914;
-  font-size:27px;
-  font-weight:bold;
-}
-
+.logo{font-size:27px;font-weight:bold;color:#ed1c24}
 .search{
-  background:#292929;
-  border:1px solid #444;
-  color:white;
-  padding:11px;
-  border-radius:7px;
-  width:190px;
-  outline:none;
+ background:#242424;border:1px solid #444;
+ color:white;padding:12px;border-radius:7px;
+ width:220px;outline:none;
 }
-
 nav{
-  background:#151515;
-  padding:13px;
-  display:flex;
-  gap:22px;
-  overflow-x:auto;
+ background:#151515;padding:14px 5%;
+ display:flex;gap:25px;overflow-x:auto;
 }
-
-nav a{
-  color:white;
-  text-decoration:none;
-  white-space:nowrap;
-  font-size:14px;
-}
-
-nav a:hover{
-  color:#e50914;
-}
-
+nav a{color:white;text-decoration:none;white-space:nowrap}
+nav a:hover{color:#ed1c24}
 .hero{
-  min-height:300px;
-  padding:65px 22px;
-  background:
-    linear-gradient(90deg,#080808 5%,#080808cc 55%,transparent),
-    url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1200")
-    center/cover;
+ min-height:380px;padding:80px 6%;
+ background:
+ linear-gradient(90deg,#080808 5%,#080808dd 45%,transparent),
+ url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1400")
+ center/cover;
+ display:flex;flex-direction:column;
+ justify-content:center;align-items:flex-start;
 }
-
-.hero h1{
-  font-size:38px;
-  margin-bottom:15px;
-}
-
-.hero p{
-  color:#ddd;
-  margin-bottom:20px;
-  max-width:450px;
-  line-height:1.5;
-}
-
+.hero h1{font-size:clamp(32px,6vw,55px);margin-bottom:15px}
+.hero p{max-width:440px;color:#ddd;line-height:1.6;margin-bottom:20px}
 .btn{
-  background:#e50914;
-  color:white;
-  border:0;
-  padding:12px 20px;
-  border-radius:5px;
-  cursor:pointer;
-  font-weight:bold;
+ background:#e50914;color:white;border:0;
+ border-radius:5px;padding:12px 20px;
+ font-weight:bold;cursor:pointer;
 }
-
-.section{
-  padding:24px 15px 5px;
+.section{padding:28px 5% 5px}
+.section h2{margin-bottom:18px;font-size:22px}
+.filters{display:flex;gap:10px;overflow-x:auto;padding-bottom:18px}
+.filter{
+ padding:10px 17px;background:#222;
+ color:white;border:1px solid #444;
+ border-radius:20px;cursor:pointer;white-space:nowrap;
 }
-
-.section h2{
-  margin-bottom:17px;
-  font-size:22px;
+.filter.active,.filter:hover{background:#e50914;border-color:#e50914}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:15px;
 }
-
-.categories{
-  display:flex;
-  gap:10px;
-  overflow-x:auto;
-  padding:5px 0 17px;
-}
-
-.category{
-  background:#222;
-  color:white;
-  border:1px solid #444;
-  padding:9px 16px;
-  border-radius:20px;
-  cursor:pointer;
-  white-space:nowrap;
-}
-
-.category.active,
-.category:hover{
-  background:#e50914;
-  border-color:#e50914;
-}
-
-.movies{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:14px;
-}
-
 .card{
-  background:#181818;
-  border-radius:9px;
-  overflow:hidden;
-  transition:transform .2s;
+ background:#181818;border-radius:9px;
+ overflow:hidden;cursor:pointer;
+ transition:.2s;
 }
-
-.card:hover{
-  transform:scale(1.03);
-}
-
+.card:hover{transform:translateY(-4px)}
 .card img{
-  width:100%;
-  height:190px;
-  object-fit:cover;
-  display:block;
+ width:100%;height:210px;
+ object-fit:cover;display:block;
 }
-
-.card-info{
-  padding:11px;
+.info{padding:12px}
+.info h3{font-size:15px;margin-bottom:7px}
+.info p{color:#aaa;font-size:12px;margin-bottom:10px}
+.card-actions{display:flex;gap:7px;align-items:center}
+.small-btn{
+ background:#e50914;color:white;
+ border:0;border-radius:5px;
+ padding:9px 11px;cursor:pointer;
 }
-
-.card h3{
-  font-size:15px;
-  margin-bottom:7px;
+.fav{
+ background:#333;color:white;
+ border:0;border-radius:5px;
+ padding:9px;cursor:pointer;
 }
-
-.card p{
-  font-size:12px;
-  color:#aaa;
-  margin-bottom:10px;
+.empty{color:#aaa;padding:20px;grid-column:1/-1}
+#details{
+ display:none;position:fixed;inset:0;
+ z-index:30;background:#000e;
+ align-items:center;justify-content:center;
+ padding:15px;
 }
-
-.watch{
-  background:#e50914;
-  color:white;
-  border:0;
-  padding:9px 13px;
-  border-radius:5px;
-  cursor:pointer;
+.detail-box{
+ background:#181818;width:100%;
+ max-width:520px;border-radius:12px;
+ overflow:hidden;max-height:90vh;overflow-y:auto;
 }
-
-#playerSection{
-  padding:25px 15px;
-  display:none;
+.detail-box img{width:100%;height:240px;object-fit:cover}
+.detail-content{padding:20px}
+.detail-content p{color:#ccc;line-height:1.6;margin:12px 0}
+.close{
+ float:right;background:#333;color:white;
+ border:0;padding:9px 13px;cursor:pointer;
+ border-radius:5px;
 }
-
-#playerSection h2{
-  margin-bottom:15px;
-}
-
-#player{
-  width:100%;
-  background:#000;
-  border-radius:8px;
-  overflow:hidden;
-}
-
-#player video{
-  width:100%;
-  max-height:480px;
-  display:block;
-}
-
-#playerMessage{
-  padding:20px;
-  color:#ccc;
-  line-height:1.6;
-}
-
+#playerSection{display:none;padding:25px 5%}
+#player{background:#000;border-radius:9px;overflow:hidden}
+#player video{width:100%;max-height:480px;display:block}
+#playerMessage{padding:25px;color:#ccc;line-height:1.6}
 footer{
-  margin-top:35px;
-  background:#151515;
-  text-align:center;
-  padding:25px 15px;
-  color:#aaa;
-  line-height:1.8;
+ margin-top:40px;padding:30px 15px;
+ background:#151515;text-align:center;
+ color:#aaa;line-height:2;
 }
-
-footer strong{
-  color:#e50914;
-}
-
-.empty{
-  color:#aaa;
-  padding:20px 0;
-  grid-column:1/-1;
-}
-
+footer strong{color:#e50914}
 @media(min-width:700px){
-  .movies{
-    grid-template-columns:repeat(4,minmax(0,1fr));
-  }
-  .hero{
-    min-height:380px;
-    padding:90px 50px;
-  }
-  .hero h1{
-    font-size:52px;
-  }
+ .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-
-@media(max-width:400px){
-  .logo{font-size:22px}
-  .search{width:145px}
-  .card img{height:155px}
+@media(max-width:450px){
+ .search{width:145px}
+ .hero{min-height:300px}
+ .card img{height:165px}
 }
 </style>
 </head>
@@ -250,251 +128,244 @@ footer strong{
 <body>
 
 <header>
-  <div class="logo">MOVIEFLIX</div>
-  <input
-    class="search"
-    id="search"
-    type="search"
-    placeholder="Search movies..."
-    oninput="render()"
-  >
+ <div class="logo">MOVIEFLIX</div>
+ <input class="search" id="search"
+ placeholder="Search movies..."
+ oninput="render()">
 </header>
 
 <nav>
-  <a href="#home">Home</a>
-  <a href="#movies">Movies</a>
-  <a href="#series">Series</a>
-  <a href="#playerSection">Watch</a>
+ <a href="#home">Home</a>
+ <a href="#movies">Movies</a>
+ <a href="#series">Series</a>
+ <a href="#favorites">My Favorites</a>
 </nav>
 
 <section class="hero" id="home">
-  <h1>Unlimited Entertainment</h1>
-  <p>
-    Discover amazing movies and web series.
-    Find your next favourite entertainment.
-  </p>
-  <button class="btn"
-    onclick="document.getElementById('movies').scrollIntoView({behavior:'smooth'})">
-    Explore Now
-  </button>
+ <h1>Unlimited Entertainment</h1>
+ <p>Discover amazing movies and series.
+ Your next favourite story starts here.</p>
+ <button class="btn"
+ onclick="document.getElementById('movies').scrollIntoView({behavior:'smooth'})">
+ Explore Movies
+ </button>
 </section>
 
 <section class="section">
-  <h2>Browse Categories</h2>
-
-  <div class="categories">
-    <button class="category active"
-      onclick="setCategory('All',this)">All</button>
-
-    <button class="category"
-      onclick="setCategory('Action',this)">Action</button>
-
-    <button class="category"
-      onclick="setCategory('Comedy',this)">Comedy</button>
-
-    <button class="category"
-      onclick="setCategory('Horror',this)">Horror</button>
-
-    <button class="category"
-      onclick="setCategory('Drama',this)">Drama</button>
-  </div>
+ <h2>Browse Categories</h2>
+ <div class="filters">
+  <button class="filter active" onclick="setFilter('All',this)">All</button>
+  <button class="filter" onclick="setFilter('Action',this)">Action</button>
+  <button class="filter" onclick="setFilter('Drama',this)">Drama</button>
+  <button class="filter" onclick="setFilter('Comedy',this)">Comedy</button>
+  <button class="filter" onclick="setFilter('Horror',this)">Horror</button>
+ </div>
 </section>
 
 <section class="section" id="movies">
-  <h2>🔥 Trending Movies</h2>
-  <div class="movies" id="movieList"></div>
+ <h2>🔥 Trending Movies</h2>
+ <div class="grid" id="movieGrid"></div>
 </section>
 
 <section class="section" id="series">
-  <h2>📺 Web Series</h2>
-  <div class="movies" id="seriesList"></div>
+ <h2>📺 Web Series</h2>
+ <div class="grid" id="seriesGrid"></div>
+</section>
+
+<section class="section" id="favorites">
+ <h2>❤️ My Favorites</h2>
+ <div class="grid" id="favoriteGrid"></div>
 </section>
 
 <section id="playerSection">
-  <h2>🎬 Now Playing</h2>
-  <div id="player">
-    <div id="playerMessage">
-      Select a movie or series to watch.
-    </div>
-  </div>
+ <h2 style="margin-bottom:15px">🎬 Now Playing</h2>
+ <div id="player">
+  <div id="playerMessage">Select a title to watch.</div>
+ </div>
 </section>
 
+<div id="details" onclick="closeDetails(event)">
+ <div class="detail-box" onclick="event.stopPropagation()">
+  <div id="detailContent"></div>
+ </div>
+</div>
+
 <footer>
-  <strong>MOVIEFLIX</strong><br>
-  Your Entertainment Destination<br>
-  © 2026 MOVIEFLIX. All rights reserved.
+ <strong>MOVIEFLIX</strong><br>
+ Your Entertainment Destination<br>
+ © 2026 MOVIEFLIX. All Rights Reserved.
 </footer>
 
 <script>
 
-// MOVIE DATA
-// Apni authorized video links yahan add karein.
+// SAMPLE CONTENT
+// Add only videos you own or are licensed to stream.
 
-const content = [
-
+const content=[
 {
-  name:"Demo Movie One",
-  type:"movie",
-  category:"Action",
-  year:"2026",
-  image:"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=500",
-  videoUrl:""
+ id:1,name:"Action Movie",
+ type:"movie",category:"Action",year:"2026",
+ image:"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=600",
+ description:"An exciting action movie demo.",
+ videoUrl:""
 },
-
 {
-  name:"Demo Movie Two",
-  type:"movie",
-  category:"Drama",
-  year:"2026",
-  image:"https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=500",
-  videoUrl:""
+ id:2,name:"Drama Movie",
+ type:"movie",category:"Drama",year:"2026",
+ image:"https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=600",
+ description:"A dramatic movie demo.",
+ videoUrl:""
 },
-
 {
-  name:"Demo Movie Three",
-  type:"movie",
-  category:"Horror",
-  year:"2026",
-  image:"https://images.unsplash.com/photo-1509248961158-e54f6934749c?w=500",
-  videoUrl:""
+ id:3,name:"Horror Movie",
+ type:"movie",category:"Horror",year:"2026",
+ image:"https://images.unsplash.com/photo-1509248961158-e54f6934749c?w=600",
+ description:"A horror movie demo.",
+ videoUrl:""
 },
-
 {
-  name:"Demo Series One",
-  type:"series",
-  category:"Drama",
-  year:"2026",
-  image:"https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=500",
-  videoUrl:""
+ id:4,name:"Comedy Movie",
+ type:"movie",category:"Comedy",year:"2026",
+ image:"https://images.unsplash.com/photo-1485846234645-a62644f84728?w=600",
+ description:"A comedy movie demo.",
+ videoUrl:""
 },
-
 {
-  name:"Demo Series Two",
-  type:"series",
-  category:"Comedy",
-  year:"2026",
-  image:"https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500",
-  videoUrl:""
+ id:5,name:"Drama Series",
+ type:"series",category:"Drama",year:"2026",
+ image:"https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=600",
+ description:"An exciting series demo.",
+ videoUrl:""
+},
+{
+ id:6,name:"Action Series",
+ type:"series",category:"Action",year:"2026",
+ image:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=600",
+ description:"An action series demo.",
+ videoUrl:""
 }
-
 ];
 
-let selectedCategory="All";
+let activeFilter="All";
 
-// CREATE MOVIE CARDS
+let favorites=JSON.parse(
+ localStorage.getItem("movieflix-favorites")||"[]"
+);
 
-function createCard(item,index){
-
-  return `
-    <div class="card">
-      <img src="${item.image}"
-        alt="${item.name}"
-        loading="lazy">
-
-      <div class="card-info">
-        <h3>${item.name}</h3>
-
-        <p>${item.category} • ${item.year}</p>
-
-        <button class="watch"
-          onclick="watchContent(${index})">
-          ▶ Watch Now
-        </button>
-      </div>
-    </div>
-  `;
+function card(item){
+ const isFav=favorites.includes(item.id);
+ return `
+ <div class="card">
+  <img src="${item.image}" alt="${item.name}" loading="lazy"
+   onclick="showDetails(${item.id})">
+  <div class="info">
+   <h3>${item.name}</h3>
+   <p>${item.category} • ${item.year}</p>
+   <div class="card-actions">
+    <button class="small-btn" onclick="showDetails(${item.id})">
+     Details
+    </button>
+    <button class="fav" onclick="toggleFavorite(${item.id})">
+     ${isFav?"❤️":"♡"}
+    </button>
+   </div>
+  </div>
+ </div>`;
 }
-
-// DISPLAY CONTENT
 
 function render(){
+ const q=document.getElementById("search").value.toLowerCase();
 
-  const query =
-    document.getElementById("search").value.toLowerCase();
+ const filtered=content.filter(item=>
+  item.name.toLowerCase().includes(q) &&
+  (activeFilter==="All"||item.category===activeFilter)
+ );
 
-  const filtered=content
-    .map((item,index)=>({...item,index}))
-    .filter(item=>
-      item.name.toLowerCase().includes(query) &&
-      (selectedCategory==="All" ||
-       item.category===selectedCategory)
-    );
+ document.getElementById("movieGrid").innerHTML=
+  filtered.filter(x=>x.type==="movie").map(card).join("")||
+  '<p class="empty">No movies found.</p>';
 
-  const movies=filtered.filter(x=>x.type==="movie");
-  const series=filtered.filter(x=>x.type==="series");
+ document.getElementById("seriesGrid").innerHTML=
+  filtered.filter(x=>x.type==="series").map(card).join("")||
+  '<p class="empty">No series found.</p>';
 
-  document.getElementById("movieList").innerHTML =
-    movies.length
-    ? movies.map(x=>createCard(x,x.index)).join("")
-    : '<p class="empty">No movies found.</p>';
-
-  document.getElementById("seriesList").innerHTML =
-    series.length
-    ? series.map(x=>createCard(x,x.index)).join("")
-    : '<p class="empty">No series found.</p>';
+ document.getElementById("favoriteGrid").innerHTML=
+  content.filter(x=>favorites.includes(x.id)).map(card).join("")||
+  '<p class="empty">No favorites added yet.</p>';
 }
 
-// CATEGORY FILTER
-
-function setCategory(category,button){
-
-  selectedCategory=category;
-
-  document.querySelectorAll(".category")
-    .forEach(btn=>btn.classList.remove("active"));
-
-  button.classList.add("active");
-
-  render();
+function setFilter(value,button){
+ activeFilter=value;
+ document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));
+ button.classList.add("active");
+ render();
 }
 
-// VIDEO PLAYER
+function toggleFavorite(id){
+ favorites=favorites.includes(id)
+  ?favorites.filter(x=>x!==id)
+  :[...favorites,id];
 
-function watchContent(index){
-
-  const item=content[index];
-
-  const section=document.getElementById("playerSection");
-  const player=document.getElementById("player");
-
-  section.style.display="block";
-
-  player.innerHTML="";
-
-  if(!item.videoUrl){
-
-    player.innerHTML=`
-      <div id="playerMessage">
-        <h3>${item.name}</h3>
-        <p>
-          Video abhi add nahi ki gayi.
-          Is title ke liye apni ya licensed video file ka
-          direct URL add karein.
-        </p>
-      </div>
-    `;
-
-  }else{
-
-    const video=document.createElement("video");
-
-    video.controls=true;
-    video.autoplay=true;
-    video.playsInline=true;
-    video.src=item.videoUrl;
-
-    player.appendChild(video);
-  }
-
-  section.scrollIntoView({behavior:"smooth"});
+ localStorage.setItem("movieflix-favorites",JSON.stringify(favorites));
+ render();
 }
 
-// INITIAL LOAD
+function showDetails(id){
+ const item=content.find(x=>x.id===id);
+
+ document.getElementById("detailContent").innerHTML=`
+  <img src="${item.image}" alt="${item.name}">
+  <div class="detail-content">
+   <button class="close" onclick="closeDetails()">✕</button>
+   <h2>${item.name}</h2>
+   <p>${item.type.toUpperCase()} • ${item.category} • ${item.year}</p>
+   <p>${item.description}</p>
+   <button class="btn" onclick="watch(${item.id})">
+    ▶ Watch Now
+   </button>
+   <button class="fav" onclick="toggleFavorite(${item.id});showDetails(${item.id})">
+    ❤️ Favorite
+   </button>
+  </div>`;
+
+ document.getElementById("details").style.display="flex";
+}
+
+function closeDetails(event){
+ if(event && event.target!==document.getElementById("details"))return;
+ document.getElementById("details").style.display="none";
+}
+
+function watch(id){
+ const item=content.find(x=>x.id===id);
+ const player=document.getElementById("player");
+ const section=document.getElementById("playerSection");
+
+ document.getElementById("details").style.display="none";
+ section.style.display="block";
+ player.innerHTML="";
+
+ if(!item.videoUrl){
+  player.innerHTML=`
+   <div id="playerMessage">
+    <h3>${item.name}</h3>
+    <p>Video abhi available nahi hai.
+    Is title ke liye apni ya licensed video ka direct URL add karein.</p>
+   </div>`;
+ }else{
+  const video=document.createElement("video");
+  video.controls=true;
+  video.playsInline=true;
+  video.autoplay=true;
+  video.src=item.videoUrl;
+  player.appendChild(video);
+ }
+
+ section.scrollIntoView({behavior:"smooth"});
+}
 
 render();
-
 </script>
 
 </body>
-  </html>
-  
+</html>
