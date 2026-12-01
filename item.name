@@ -1,0 +1,499 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MOVIEFLIX - Movies & Series</title>
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  background:#090909;
+  color:white;
+  font-family:Arial,sans-serif;
+}
+
+header{
+  background:#151515;
+  padding:16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  position:sticky;
+  top:0;
+  z-index:10;
+}
+
+.logo{
+  color:#e50914;
+  font-size:27px;
+  font-weight:bold;
+}
+
+.search{
+  background:#292929;
+  border:1px solid #444;
+  color:white;
+  padding:11px;
+  border-radius:7px;
+  width:190px;
+  outline:none;
+}
+
+nav{
+  background:#151515;
+  padding:13px;
+  display:flex;
+  gap:22px;
+  overflow-x:auto;
+}
+
+nav a{
+  color:white;
+  text-decoration:none;
+  white-space:nowrap;
+  font-size:14px;
+}
+
+nav a:hover{
+  color:#e50914;
+}
+
+.hero{
+  min-height:300px;
+  padding:65px 22px;
+  background:
+    linear-gradient(90deg,#080808 5%,#080808cc 55%,transparent),
+    url("https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1200")
+    center/cover;
+}
+
+.hero h1{
+  font-size:38px;
+  margin-bottom:15px;
+}
+
+.hero p{
+  color:#ddd;
+  margin-bottom:20px;
+  max-width:450px;
+  line-height:1.5;
+}
+
+.btn{
+  background:#e50914;
+  color:white;
+  border:0;
+  padding:12px 20px;
+  border-radius:5px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.section{
+  padding:24px 15px 5px;
+}
+
+.section h2{
+  margin-bottom:17px;
+  font-size:22px;
+}
+
+.categories{
+  display:flex;
+  gap:10px;
+  overflow-x:auto;
+  padding:5px 0 17px;
+}
+
+.category{
+  background:#222;
+  color:white;
+  border:1px solid #444;
+  padding:9px 16px;
+  border-radius:20px;
+  cursor:pointer;
+  white-space:nowrap;
+}
+
+.category.active,
+.category:hover{
+  background:#e50914;
+  border-color:#e50914;
+}
+
+.movies{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+
+.card{
+  background:#181818;
+  border-radius:9px;
+  overflow:hidden;
+  transition:transform .2s;
+}
+
+.card:hover{
+  transform:scale(1.03);
+}
+
+.card img{
+  width:100%;
+  height:190px;
+  object-fit:cover;
+  display:block;
+}
+
+.card-info{
+  padding:11px;
+}
+
+.card h3{
+  font-size:15px;
+  margin-bottom:7px;
+}
+
+.card p{
+  font-size:12px;
+  color:#aaa;
+  margin-bottom:10px;
+}
+
+.watch{
+  background:#e50914;
+  color:white;
+  border:0;
+  padding:9px 13px;
+  border-radius:5px;
+  cursor:pointer;
+}
+
+#playerSection{
+  padding:25px 15px;
+  display:none;
+}
+
+#playerSection h2{
+  margin-bottom:15px;
+}
+
+#player{
+  width:100%;
+  background:#000;
+  border-radius:8px;
+  overflow:hidden;
+}
+
+#player video{
+  width:100%;
+  max-height:480px;
+  display:block;
+}
+
+#playerMessage{
+  padding:20px;
+  color:#ccc;
+  line-height:1.6;
+}
+
+footer{
+  margin-top:35px;
+  background:#151515;
+  text-align:center;
+  padding:25px 15px;
+  color:#aaa;
+  line-height:1.8;
+}
+
+footer strong{
+  color:#e50914;
+}
+
+.empty{
+  color:#aaa;
+  padding:20px 0;
+  grid-column:1/-1;
+}
+
+@media(min-width:700px){
+  .movies{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+  .hero{
+    min-height:380px;
+    padding:90px 50px;
+  }
+  .hero h1{
+    font-size:52px;
+  }
+}
+
+@media(max-width:400px){
+  .logo{font-size:22px}
+  .search{width:145px}
+  .card img{height:155px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">MOVIEFLIX</div>
+  <input
+    class="search"
+    id="search"
+    type="search"
+    placeholder="Search movies..."
+    oninput="render()"
+  >
+</header>
+
+<nav>
+  <a href="#home">Home</a>
+  <a href="#movies">Movies</a>
+  <a href="#series">Series</a>
+  <a href="#playerSection">Watch</a>
+</nav>
+
+<section class="hero" id="home">
+  <h1>Unlimited Entertainment</h1>
+  <p>
+    Discover amazing movies and web series.
+    Find your next favourite entertainment.
+  </p>
+  <button class="btn"
+    onclick="document.getElementById('movies').scrollIntoView({behavior:'smooth'})">
+    Explore Now
+  </button>
+</section>
+
+<section class="section">
+  <h2>Browse Categories</h2>
+
+  <div class="categories">
+    <button class="category active"
+      onclick="setCategory('All',this)">All</button>
+
+    <button class="category"
+      onclick="setCategory('Action',this)">Action</button>
+
+    <button class="category"
+      onclick="setCategory('Comedy',this)">Comedy</button>
+
+    <button class="category"
+      onclick="setCategory('Horror',this)">Horror</button>
+
+    <button class="category"
+      onclick="setCategory('Drama',this)">Drama</button>
+  </div>
+</section>
+
+<section class="section" id="movies">
+  <h2>🔥 Trending Movies</h2>
+  <div class="movies" id="movieList"></div>
+</section>
+
+<section class="section" id="series">
+  <h2>📺 Web Series</h2>
+  <div class="movies" id="seriesList"></div>
+</section>
+
+<section id="playerSection">
+  <h2>🎬 Now Playing</h2>
+  <div id="player">
+    <div id="playerMessage">
+      Select a movie or series to watch.
+    </div>
+  </div>
+</section>
+
+<footer>
+  <strong>MOVIEFLIX</strong><br>
+  Your Entertainment Destination<br>
+  © 2026 MOVIEFLIX. All rights reserved.
+</footer>
+
+<script>
+
+// MOVIE DATA
+// Apni authorized video links yahan add karein.
+
+const content = [
+
+{
+  name:"Demo Movie One",
+  type:"movie",
+  category:"Action",
+  year:"2026",
+  image:"https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=500",
+  videoUrl:""
+},
+
+{
+  name:"Demo Movie Two",
+  type:"movie",
+  category:"Drama",
+  year:"2026",
+  image:"https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=500",
+  videoUrl:""
+},
+
+{
+  name:"Demo Movie Three",
+  type:"movie",
+  category:"Horror",
+  year:"2026",
+  image:"https://images.unsplash.com/photo-1509248961158-e54f6934749c?w=500",
+  videoUrl:""
+},
+
+{
+  name:"Demo Series One",
+  type:"series",
+  category:"Drama",
+  year:"2026",
+  image:"https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?w=500",
+  videoUrl:""
+},
+
+{
+  name:"Demo Series Two",
+  type:"series",
+  category:"Comedy",
+  year:"2026",
+  image:"https://images.unsplash.com/photo-1485846234645-a62644f84728?w=500",
+  videoUrl:""
+}
+
+];
+
+let selectedCategory="All";
+
+// CREATE MOVIE CARDS
+
+function createCard(item,index){
+
+  return `
+    <div class="card">
+      <img src="${item.image}"
+        alt="${item.name}"
+        loading="lazy">
+
+      <div class="card-info">
+        <h3>${item.name}</h3>
+
+        <p>${item.category} • ${item.year}</p>
+
+        <button class="watch"
+          onclick="watchContent(${index})">
+          ▶ Watch Now
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+// DISPLAY CONTENT
+
+function render(){
+
+  const query =
+    document.getElementById("search").value.toLowerCase();
+
+  const filtered=content
+    .map((item,index)=>({...item,index}))
+    .filter(item=>
+      item.name.toLowerCase().includes(query) &&
+      (selectedCategory==="All" ||
+       item.category===selectedCategory)
+    );
+
+  const movies=filtered.filter(x=>x.type==="movie");
+  const series=filtered.filter(x=>x.type==="series");
+
+  document.getElementById("movieList").innerHTML =
+    movies.length
+    ? movies.map(x=>createCard(x,x.index)).join("")
+    : '<p class="empty">No movies found.</p>';
+
+  document.getElementById("seriesList").innerHTML =
+    series.length
+    ? series.map(x=>createCard(x,x.index)).join("")
+    : '<p class="empty">No series found.</p>';
+}
+
+// CATEGORY FILTER
+
+function setCategory(category,button){
+
+  selectedCategory=category;
+
+  document.querySelectorAll(".category")
+    .forEach(btn=>btn.classList.remove("active"));
+
+  button.classList.add("active");
+
+  render();
+}
+
+// VIDEO PLAYER
+
+function watchContent(index){
+
+  const item=content[index];
+
+  const section=document.getElementById("playerSection");
+  const player=document.getElementById("player");
+
+  section.style.display="block";
+
+  player.innerHTML="";
+
+  if(!item.videoUrl){
+
+    player.innerHTML=`
+      <div id="playerMessage">
+        <h3>${item.name}</h3>
+        <p>
+          Video abhi add nahi ki gayi.
+          Is title ke liye apni ya licensed video file ka
+          direct URL add karein.
+        </p>
+      </div>
+    `;
+
+  }else{
+
+    const video=document.createElement("video");
+
+    video.controls=true;
+    video.autoplay=true;
+    video.playsInline=true;
+    video.src=item.videoUrl;
+
+    player.appendChild(video);
+  }
+
+  section.scrollIntoView({behavior:"smooth"});
+}
+
+// INITIAL LOAD
+
+render();
+
+</script>
+
+</body>
+</html>
